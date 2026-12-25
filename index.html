@@ -7,6 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>書類作成ツール - 大泉衛生</title>
+<script src="https://osaka-daisen.github.io/daisen-tools/doclog.js" data-tool="送付状・FAX送信案内"></script>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -932,6 +933,15 @@
       const filename = `${type}_${company}_${today}.pdf`;
 
       pdf.save(filename);
+
+      // 全員で見られる作成履歴に1行残す（これまでは履歴がこの端末の中だけだった）
+      if (window.DocLog) {
+        DocLog.record({
+          type: type,
+          client: company,
+          subject: (document.getElementById('f-bukken') || {}).value || ''
+        });
+      }
     } catch(e) {
       alert('PDF作成に失敗しました: ' + e.message);
       console.error(e);
