@@ -7,6 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>書類作成ツール - 大泉衛生</title>
+<script src="https://osaka-daisen.github.io/daisen-tools/doclog.js" data-tool="送付状・FAX送信案内"></script>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -417,7 +418,7 @@
 
 <!-- === プレビューボタン === -->
 <div class="preview-buttons">
-  <button class="btn" onclick="window.print()">印刷する</button>
+  <button class="btn" onclick="doPrintDoc()">印刷する</button>
   <button class="btn btn-secondary" onclick="backToForm()">戻って修正</button>
 </div>
 
@@ -723,6 +724,24 @@
       localStorage.setItem(HIST_KEY, JSON.stringify(list));
     } catch(e) { console.warn('history save error', e); }
   }
+  /** 印刷する。
+      ・PDFのファイル名を「送付状_株式会社ABC_20261225」にする
+        （これまではツール名の「書類作成ツール - 大泉衛生」になっていた）
+      ・全員で見られる作成履歴にも1行残す */
+  function doPrintDoc() {
+    var company = (document.getElementById('f-company') || {}).value || '';
+    var bukken  = (document.getElementById('f-bukken')  || {}).value || '';
+    var dateRaw = (document.getElementById('f-date')    || {}).value || '';
+    var ymd = dateRaw.replace(/[^0-9]/g, '').slice(0, 8);
+    var type = (currentTab === 'fax') ? 'FAX送信案内' : '送付状';
+
+    if (!window.DocLog) { window.print(); return; }
+    DocLog.printAs(
+      DocLog.fileName(type, company, ymd),
+      { type: type, client: company, subject: bukken }
+    );
+  }
+
   function openHistoryModal() {
     renderHistoryList();
     document.getElementById('history-modal').style.display = 'block';
